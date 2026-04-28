@@ -143,6 +143,19 @@ def fully_escape_query(query: str) -> str:
     return escaped
 
 
+def luqum_replace_field(tree: Item, fn: Callable[[str], str]) -> str:
+    """
+    Replaces field names in a luqum parse tree using a mapping function.
+
+    :param tree: Root of the luqum parse tree
+    :param fn: Function that maps old field names to new ones
+    """
+    for node, _ in luqum_traverse(tree):
+        if isinstance(node, SearchField):
+            node.name = fn(node.name)
+    return str(tree)
+
+
 def luqum_parser(query: str) -> Item:
     """
     Parses a lucene-like query, with the special binding rules of Open Library.
