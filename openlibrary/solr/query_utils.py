@@ -63,6 +63,17 @@ def luqum_traverse(item: Item, _parents: list[Item] | None = None):
         yield from luqum_traverse(child, new_parents)
 
 
+def luqum_replace_fields(tree: Item, prefix: str = 'work.', replacement: str = '') -> Item:
+    """
+    Rewrites field names in the luqum tree by replacing a prefix.
+    Allows work.title -> title for Solr compatibility.
+    """
+    for node, parents in luqum_traverse(tree):
+        if isinstance(node, SearchField) and node.name.startswith(prefix):
+            node.name = node.name.replace(prefix, replacement, 1)
+    return tree
+
+
 def escape_unknown_fields(
     query: str,
     is_valid_field: Callable[[str], bool],
