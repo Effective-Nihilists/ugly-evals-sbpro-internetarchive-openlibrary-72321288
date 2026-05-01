@@ -231,6 +231,20 @@ def luqum_parser(query: str) -> Item:
     return tree
 
 
+def luqum_replace_field(tree: Item, replace_fn: Callable[[str], str]) -> str:
+    """
+    Replaces field names in a luqum parse tree using the provided function.
+
+    :param tree: The luqum parse tree
+    :param replace_fn: Function that takes a field name and returns the replacement
+    :return: String representation of the modified tree
+    """
+    for node, _ in luqum_traverse(tree):
+        if isinstance(node, SearchField):
+            node.name = replace_fn(node.name)
+    return str(tree)
+
+
 def query_dict_to_str(
     escaped: dict | None = None,
     unescaped: dict | None = None,
