@@ -46,6 +46,19 @@ def luqum_replace_child(parent: Item, old_child: Item, new_child: Item):
         raise ValueError("Not supported for generic class Item")
 
 
+def luqum_replace_field(tree: Item, replacer: Callable[[str], str]) -> str:
+    """
+    Replaces field names in a luqum parse tree using the given replacer.
+
+    :param tree: luqum parse tree
+    :param replacer: Function that maps a field name to its replacement
+    """
+    for node, _ in luqum_traverse(tree):
+        if isinstance(node, SearchField):
+            node.name = replacer(node.name)
+    return str(tree)
+
+
 def luqum_traverse(item: Item, _parents: list[Item] | None = None):
     """
     Traverses every node in the parse tree in depth-first order.
