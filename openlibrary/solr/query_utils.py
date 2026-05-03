@@ -63,6 +63,30 @@ def luqum_traverse(item: Item, _parents: list[Item] | None = None):
         yield from luqum_traverse(child, new_parents)
 
 
+def luqum_replace_fields(tree: Item, field_mapping: dict[str, str]) -> Item:
+    """
+    Rewrites field names in a luqum parse tree according to a mapping.
+
+    This allows ``work.``-prefixed fields (e.g., ``work.title``) to be
+    rewritten to their unprefixed equivalents so that they resolve
+    correctly in Solr.
+
+    :param tree: Parsed luqum tree
+    :param field_mapping: Dict mapping prefixed field names to unprefixed ones.
+                          Example: ``{'work.title': 'title', 'work.author': 'author'}``
+    :return: The modified tree (same object, mutated in place)
+
+    >>> tree = parser.parse('work.title:foo AND work.author:bar')
+    >>> luqum_replace_fields(tree, {'work.title': 'title', 'work.author': 'author'})
+    >>> str(tree)
+    'title:foo AND author:bar'
+    """
+    for node, parents in luqum_traverse(tree):
+        if isinstance(node, SearchField) and node.name in field_mapping:
+            node.name = field_mapping[node.name]
+    return tree
+
+
 def escape_unknown_fields(
     query: str,
     is_valid_field: Callable[[str], bool],
