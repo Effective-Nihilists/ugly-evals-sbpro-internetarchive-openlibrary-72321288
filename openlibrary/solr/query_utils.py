@@ -231,6 +231,32 @@ def luqum_parser(query: str) -> Item:
     return tree
 
 
+def luqum_replace_fields(query: str, field_mapping: dict[str, str]) -> str:
+    """
+    Rewrites field names in a luqum parse tree according to a mapping.
+
+    For each SearchField node, if its name starts with a prefix in field_mapping,
+    the prefix is stripped (or replaced) according to the mapping value.
+
+    :param query: Query to rewrite
+    :param field_mapping: Mapping from field prefix to replacement prefix.
+                          e.g., {'work.': ''} strips 'work.' prefix.
+
+    >>> luqum_replace_fields('work.title:foo', {'work.': ''})
+    'title:foo'
+    >>> luqum_replace_fields('work.title:foo AND work.author:bar', {'work.': ''})
+    'title:foo AND author:bar'
+    """
+    tree = parser.parse(query)
+    for node, parents in luqum_traverse(tree):
+        if isinstance(node, SearchField):
+            for prefix, replacement in field_mapping.items():
+                if node.name.startswith(prefix):
+                    node.name = replacement + node.name[len(prefix):]
+                    break
+    return str(tree)
+
+
 def query_dict_to_str(
     escaped: dict | None = None,
     unescaped: dict | None = None,
