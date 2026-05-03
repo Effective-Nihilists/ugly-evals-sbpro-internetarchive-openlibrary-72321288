@@ -231,6 +231,28 @@ def luqum_parser(query: str) -> Item:
     return tree
 
 
+def luqum_replace_fields(tree: Item, prefix: str, new_prefix: str = "") -> Item:
+    """
+    Rewrites field names in a luqum parse tree by replacing a prefix.
+
+    For example, given prefix="work." and new_prefix="":
+    - ``work.title`` becomes ``title``
+    - ``work.author`` becomes ``author``
+
+    This allows `work.*` fields in search queries to be resolved to their
+    unprefixed equivalents for correct Solr processing.
+
+    :param tree: The luqum parse tree to modify
+    :param prefix: The prefix to strip from field names (e.g., "work.")
+    :param new_prefix: The replacement prefix (default "", i.e. strip completely)
+    :return: The modified tree (same object, mutated in place)
+    """
+    for node, parents in luqum_traverse(tree):
+        if isinstance(node, SearchField) and node.name.startswith(prefix):
+            node.name = new_prefix + node.name[len(prefix) :]
+    return tree
+
+
 def query_dict_to_str(
     escaped: dict | None = None,
     unescaped: dict | None = None,
