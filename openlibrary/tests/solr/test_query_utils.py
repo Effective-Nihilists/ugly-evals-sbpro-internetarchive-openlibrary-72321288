@@ -4,6 +4,7 @@ from openlibrary.solr.query_utils import (
     luqum_parser,
     luqum_remove_child,
     luqum_replace_child,
+    luqum_replace_fields,
     luqum_traverse,
 )
 
@@ -85,3 +86,22 @@ def test_luqum_parser():
     assert fn('no fields here!') == 'no fields here!'
     # This is non-ideal
     assert fn('NOT title:foo bar') == 'NOT title:foo bar'
+
+
+REPLACE_FIELD_TESTS = {
+    'Basic work.title': ('work.title:foo', 'title:foo'),
+    'Basic work.author': ('work.author:bar', 'author:bar'),
+    'Multiple work.prefix': ('work.title:foo AND work.author:bar', 'title:foo AND author:bar'),
+    'Nested work.prefix': ('(work.title:foo OR work.subject:horror)', '(title:foo OR subject:horror)'),
+    'Non work.field unchanged': ('title:foo', 'title:foo'),
+    'Mixed fields': ('work.title:foo AND author:bar', 'title:foo AND author:bar'),
+}
+
+
+@pytest.mark.parametrize(
+    "query,expected", REPLACE_FIELD_TESTS.values(), ids=REPLACE_FIELD_TESTS.keys()
+)
+def test_luqum_replace_fields(query: str, expected: str):
+    q_tree = luqum_parser(query)
+    result = luqum_replace_fields(q_tree)
+    assert str(result).strip() == expected

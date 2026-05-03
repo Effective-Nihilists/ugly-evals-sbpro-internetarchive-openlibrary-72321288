@@ -63,6 +63,25 @@ def luqum_traverse(item: Item, _parents: list[Item] | None = None):
         yield from luqum_traverse(child, new_parents)
 
 
+def luqum_replace_fields(tree: Item) -> Item:
+    """
+    Rewrites `work.`-prefixed field names within a parsed query tree so that they
+    resolve to their unprefixed equivalents.
+
+    e.g. `work.title:foo` becomes `title:foo`
+
+    This allows users to include `work.*` fields in search queries without
+    breaking Solr processing.
+
+    :param tree: A luqum parse tree (Item)
+    :return: The same tree with `work.` prefixes stripped from field names
+    """
+    for node, parents in luqum_traverse(tree):
+        if isinstance(node, SearchField) and node.name.startswith('work.'):
+            node.name = node.name[5:]  # Strip 'work.' prefix
+    return tree
+
+
 def escape_unknown_fields(
     query: str,
     is_valid_field: Callable[[str], bool],
