@@ -46,6 +46,22 @@ def luqum_replace_child(parent: Item, old_child: Item, new_child: Item):
         raise ValueError("Not supported for generic class Item")
 
 
+def luqum_replace_field(tree: Item, replace_fn: Callable[[str], str]) -> str:
+    """
+    Rewrites field names in a luqum parse tree by applying replace_fn to each
+    SearchField's name, then returns the string representation.
+
+    :param tree: Parsed luqum tree
+    :param replace_fn: Function that takes a field name string and returns the
+                       rewritten field name
+    :return: String representation of the modified tree
+    """
+    for node, parents in luqum_traverse(tree):
+        if isinstance(node, SearchField):
+            node.name = replace_fn(node.name)
+    return str(tree)
+
+
 def luqum_traverse(item: Item, _parents: list[Item] | None = None):
     """
     Traverses every node in the parse tree in depth-first order.
