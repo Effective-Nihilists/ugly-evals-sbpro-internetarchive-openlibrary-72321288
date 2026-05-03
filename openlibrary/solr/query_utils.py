@@ -231,6 +231,26 @@ def luqum_parser(query: str) -> Item:
     return tree
 
 
+def luqum_replace_field(tree: Item, replace_fn: Callable[[str], str]) -> Item:
+    """
+    Rewrites field names in a luqum parse tree by applying a replacement function
+    to each SearchField's name.
+
+    This allows normalizing prefixed fields (e.g., ``work.title``) to their
+    unprefixed equivalents (``title``) so that queries using ``work.*`` fields
+    resolve correctly in Solr.
+
+    :param tree: Root of the parsed luqum tree
+    :param replace_fn: Callable that takes a field name string and returns the
+        rewritten field name string
+    :return: The same tree instance, modified in place
+    """
+    for node, parents in luqum_traverse(tree):
+        if isinstance(node, SearchField):
+            node.name = replace_fn(node.name)
+    return tree
+
+
 def query_dict_to_str(
     escaped: dict | None = None,
     unescaped: dict | None = None,
