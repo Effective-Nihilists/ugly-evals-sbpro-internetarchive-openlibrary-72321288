@@ -5,6 +5,23 @@ from luqum.tree import Item, SearchField, BaseOperation, Group, Word, Unary
 import re
 
 
+def luqum_replace_fields(tree: Item, prefix: str) -> Item:
+    """
+    Rewrites field names in a luqum parse tree by stripping a given prefix.
+
+    Traverses the tree and for any SearchField whose name starts with
+    ``prefix``, removes that prefix from the field name.
+
+    :param tree: Parsed luqum tree
+    :param prefix: Prefix to strip from field names (e.g. ``"work."``)
+    :return: The same tree object, mutated in place
+    """
+    for node, _ in luqum_traverse(tree):
+        if isinstance(node, SearchField) and node.name.startswith(prefix):
+            node.name = node.name[len(prefix) :]
+    return tree
+
+
 class EmptyTreeError(Exception):
     pass
 
